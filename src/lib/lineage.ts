@@ -4,8 +4,8 @@ export type LineageBox = { x: number; y: number; w: number; h: number };
 
 /** Coordinates are the drafting sheet. Edges are derived from these boxes. */
 export const lineageLayout: Record<string, LineageBox> = {
-  spydr: { x: 80, y: 118, w: 200, h: 64 },
-  bibjotz: { x: 480, y: 118, w: 200, h: 64 },
+  shem: { x: 80, y: 118, w: 200, h: 64 },
+  sefer: { x: 480, y: 118, w: 200, h: 64 },
 };
 
 export type LineageEdge = { id: string; from: string; to: string };
@@ -13,11 +13,11 @@ export type LineageEdge = { id: string; from: string; to: string };
 export const lineageEdges: LineageEdge[] = [];
 
 /** Top-to-bottom order when the drawing collapses to a pipeline. */
-export const pipelineOrder = ["spydr", "bibjotz"] as const;
+export const pipelineOrder = ["shem", "sefer"] as const;
 
 const desktopKeys: Record<string, Partial<Record<string, string>>> = {
-  spydr: { ArrowRight: "bibjotz" },
-  bibjotz: { ArrowLeft: "spydr" },
+  shem: { ArrowRight: "sefer" },
+  sefer: { ArrowLeft: "shem" },
 };
 
 export function neighborSlug(

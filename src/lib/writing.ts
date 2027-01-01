@@ -10,30 +10,6 @@ export type Essay = {
   forthcoming: boolean;
 };
 
-const forthcoming: Essay[] = [
-  {
-    title: "Contracts before pipelines",
-    date: null,
-    minutes: null,
-    href: null,
-    forthcoming: true,
-  },
-  {
-    title: "Idempotence is a kindness",
-    date: null,
-    minutes: null,
-    href: null,
-    forthcoming: true,
-  },
-  {
-    title: "What a platform chooses to remember",
-    date: null,
-    minutes: null,
-    href: null,
-    forthcoming: true,
-  },
-];
-
 export function formatSheetDate(iso: string): string {
   const [year, month, day] = iso.split("-");
   if (!year || !month || !day) return iso;
@@ -60,5 +36,5 @@ export function getEssays(): Essay[] {
     forthcoming: false,
   };
 
-  return [published, ...forthcoming];
+  return [published];
 }

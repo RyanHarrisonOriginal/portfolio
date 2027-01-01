@@ -44,7 +44,7 @@ function Row({ essay }: { essay: Essay }) {
 export function Writing({ essays }: { essays: Essay[] }) {
   return (
     <section id="writing" className={`${frame} scroll-mt-28 py-16 md:py-24`}>
-      <SectionLabel index="03" title="Writing" />
+      <SectionLabel index="02" title="Writing" />
       <div>
         {essays.map((essay) => (
           <Row key={essay.title} essay={essay} />

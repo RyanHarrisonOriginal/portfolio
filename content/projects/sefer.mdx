@@ -1,0 +1,50 @@
+---
+name: Sefer
+slug: sefer
+graphLabel: Sefer
+status: in-development
+order: 2
+role: Engineer
+timeline: "—"
+purpose: A portable, multi-use personal log. Postgres holds the data and enforces the rules; an MCP server lets any agent read and write it.
+invariant: Every version of every entry is kept, and every write is safe to retry.
+stack:
+  - TypeScript
+  - PostgreSQL
+  - JSON Schema
+  - MCP
+links: []
+draft: true
+problem: |
+  A personal log is only useful if it can be trusted years later, by any tool that reads it. Sefer keeps the log in Postgres as the source of truth and opens it to any agent over MCP.
+
+  Workouts (Muay Thai, lifting) are the first log type. Adding a use case is data, never core schema changes.
+invariantBody: |
+  An entry's history is append-only. Every insert or update writes a revision row, and that row refuses update and delete. Deleting an entry is itself a revision.
+
+  Every write carries a unique idempotency key. A retry with the same body returns the stored entry; a different body is a conflict.
+contracts: |
+  - An update sets `revision` to exactly old + 1. Callers pass the revision they read.
+  - No hard deletes. Delete sets `deleted_at`, which is itself a revision.
+  - `id`, `idempotency_key`, `log_type_id` and `recorded_at` never change.
+  - Each payload matches its log type's JSON Schema version, and each entry names the version it was checked against.
+  - Schema versions are immutable. Any change, even an optional field, is a new version.
+  - `occurred_at` is when it happened; `recorded_at` is when Sefer learned it. Bare local times are refused.
+architecture: |
+  One generic entry table holds a JSONB payload, checked against a versioned JSON Schema stored per log type. Revisions, log types, schema versions and vocabulary terms live beside it. Database triggers enforce the invariants for every client, and the domain enforces them again on the write path.
+
+  The core package holds the domain, ports and CQRS commands. Adapters cover Postgres (migrations, repositories, unit of work, queries) and JSON Schema payload checks. A stdio MCP server exposes tools to list log types, log, update, delete and query entries, and read an entry's history.
+
+  A use case may add typed views in its own schema. Views are projections, never the source of truth.
+failureModes: |
+  - A client retry that would log the same workout twice. The idempotency key returns the stored entry instead.
+  - Two clients updating the same entry from stale reads. Optimistic concurrency refuses the second one.
+  - A schema change that makes old entries invalid. Old entries stay valid under their own version.
+  - An ambiguous local time. Sefer stores the instant, the IANA zone and the derived local date, and refuses bare local times.
+outcome: |
+  Sefer runs locally with Docker and Postgres 16, with workouts as the first log type. It is licensed under Apache-2.0.
+change: |
+  Sefer assumes one database per person. Multi-user would add an owner to each entry, which is cheap to add now and costly later.
+
+  Admin writes (new log types, schema versions and vocabulary) are not exposed as commands or tools yet.
+---
