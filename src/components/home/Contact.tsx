@@ -16,7 +16,7 @@ const rows: { label: string; href?: string; value: string; forthcoming?: boolean
 export function Contact() {
   return (
     <section id="contact" className={`${frame} scroll-mt-28 py-16 md:py-24`}>
-      <SectionLabel index="02" title="Contact" />
+      <SectionLabel index="03" title="Contact" />
       <dl>
         {rows.map((row) => (
           <div
