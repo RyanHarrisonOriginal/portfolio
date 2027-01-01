@@ -18,27 +18,4 @@ export const site = {
   stack: ["Next.js", "TypeScript", "MDX"],
 } as const;
 
-export const principles = [
-  {
-    number: "01",
-    title: "Invariants are written down before features are.",
-    body: "A system that cannot say what must always be true cannot say when it is broken. The invariant is the spec. The feature is a consequence.",
-  },
-  {
-    number: "02",
-    title: "A pipeline is finished when it is idempotent.",
-    body: "Running it twice is the same as running it once. Retries, backfills, and the next person on call all depend on that being literally true.",
-  },
-  {
-    number: "03",
-    title: "Meaning is a contract, not a byproduct of the tool.",
-    body: "A platform that skips the contract does not stay neutral. It automates a confusion someone forgot to name. Ontology comes before transformation logic.",
-  },
-  {
-    number: "04",
-    title: "Sustainable means a person can hold it.",
-    body: "The test of a design is whether the next engineer can maintain it without burning out. Longevity belongs to the system, and to the people who keep it.",
-  },
-] as const;
-
 export const frame = "mx-auto w-full max-w-[1120px] px-5 md:px-8";

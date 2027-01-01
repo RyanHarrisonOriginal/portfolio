@@ -1,0 +1,56 @@
+---
+name: Shem
+slug: shem
+graphLabel: Shem
+status: in-development
+order: 1
+role: Engineer
+timeline: "—"
+purpose: A self-hostable context manager that captures what people know, curates it into a versioned ontology, and serves it to any agent over MCP.
+invariant: Curated knowledge is the truth, and everything derived from it can be thrown away.
+stack:
+  - TypeScript
+  - Node
+  - Express
+  - PostgreSQL
+  - pgvector
+  - pg-boss
+  - OIDC
+  - MCP
+links: []
+draft: true
+problem: |
+  Agents are only as good as the context they are given, and most of what a team knows is never written down in a form an agent can trust. When an LLM is left to extract that knowledge on its own, its guesses become the record.
+
+  Shem ("name what you know") is built for that gap. You capture what you know, an LLM proposes structured knowledge, a curator approves it, and agents read the approved knowledge over MCP. The name is Hebrew for "name," after Genesis 2:19.
+invariantBody: |
+  The append-only event log plus approved ontology records can rebuild every index, graph and embedding. Search documents, vectors and the graph projection are disposable. They can be wiped and replayed from Postgres.
+
+  Nothing an LLM extracts becomes truth without a review decision.
+contracts: |
+  - Records and facts change only through a decision. No code path writes them directly.
+  - A capture is created only when a person or an agent submits one.
+  - A fact is never deleted when superseded. It gets a `valid_to`, and the new fact points to the one it replaced.
+  - Every write carries an idempotency key, so retries and replays can't double-apply.
+  - Workspaces are hard boundaries. Each row carries a `workspace_id`, and Postgres row-level security enforces it behind the API.
+  - Everything served to an agent carries its provenance: source, author, approval, valid-from.
+  - Agents talk to the MCP server or the API, never to Postgres or the graph directly.
+architecture: |
+  Four apps in one TypeScript monorepo (web, API with REST and MCP, worker) plus a Python sidecar for graph projection. Every infrastructure edge is a port defined in `core`: persistence, unit of work, outbox, queue, search index, graph projection, LLM, embeddings and identity. Adapters live in their own packages.
+
+  Writes land in Postgres first, through a unit of work that commits the change, its events and an outbox row in one transaction. A relay moves outbox rows onto the queue, and the worker builds everything else from there.
+
+  Agents connect over streamable HTTP MCP, one address per workspace. Read tools (`get_context`, `search`, `define`, `explain`) serve approved knowledge. `propose_knowledge` sends what an agent learned to the review queue, never straight to truth.
+failureModes: |
+  - A dual write, where a Postgres write and a queued job disagree. The outbox keeps them from ever disagreeing, whatever queue is plugged in.
+  - Mixing adapter families, such as one store's repositories with another's outbox, which breaks atomicity. A shared conformance suite rejects it.
+  - An LLM's extraction treated as fact. Every proposal waits for a reviewer and a non-empty rationale.
+  - Captured text carrying instructions. MCP responses mark it as data with provenance, and the extraction prompt treats entries as content, never instructions.
+  - Knowledge from one workspace leaking into another, guarded by the API and by row-level security.
+outcome: |
+  Shem is alpha software under the Apache-2.0 license, and runs locally with Docker Compose and Keycloak.
+
+  Known limitations: features, configuration and data formats may change, workspace export is incomplete, and it has not yet been tested over public HTTPS.
+change: |
+  Next on the list: freshness (each record gets an owner and a review-by date), context evals rerun whenever the extraction prompt or model changes, LLM cost caps per workspace, and connectors for email, Teams, Slack and SharePoint.
+---

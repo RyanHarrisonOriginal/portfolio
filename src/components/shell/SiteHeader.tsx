@@ -4,9 +4,7 @@ import { frame } from "@/lib/site";
 
 const links = [
   { href: "/#systems", index: "01", label: "Systems" },
-  { href: "/#principles", index: "02", label: "Principles" },
-  { href: "/#writing", index: "03", label: "Writing" },
-  { href: "/#contact", index: "04", label: "Contact" },
+  { href: "/#contact", index: "02", label: "Contact" },
 ];
 
 function NavLink({ href, index, label }: { href: string; index: string; label: string }) {
